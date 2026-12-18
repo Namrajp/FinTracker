@@ -2,16 +2,16 @@
 
 ### User
 ### GET User
-GET http://localhost:5500/
+GET http://localhost:8000/
 
 ### Post new User 
 
-POST http://localhost:5500/api/v1/users
+POST http://localhost:8000/api/v1/users
 Content-Type: application/json
 
 {
     "name": "Nawaraj",
-    "email": "aatafa@aa.com",
+    "email": "is@com.com",
     "password": "asas"
 }
 ### Transactions
