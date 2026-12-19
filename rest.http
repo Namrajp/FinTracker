@@ -15,3 +15,12 @@ Content-Type: application/json
     "password": "asas"
 }
 ### Transactions
+
+### Login user
+POST http://localhost:8000/api/v1/users/login
+Content-Type: application/json
+
+{
+    "email": "ash@ash.com",
+    "password": "22222"
+}

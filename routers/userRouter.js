@@ -1,6 +1,9 @@
 import express from "express";
-import { insertUser } from "../models/user/UserModel.js";
-import { hashPassword } from "../util/bcryptjs.js";
+import { insertUser, getUserByEmail } from "../models/user/UserModel.js";
+
+import { hashPassword, comparePassword } from "../util/bcryptjs.js";
+import { singJWT } from "../util/jwt.js";
+
 const router = express.Router();
 
 router.post("/", async (req, res, next) => {
@@ -16,13 +19,12 @@ router.post("/", async (req, res, next) => {
 
     user?._id /// response  from db
       ? // const accessJWT = singJWT({
-        //     email: email
-        //   })
+        //       email,
+        //     })
         res.json({
           status: "success",
           message: "User created",
           user,
-          // user, accessJWT
         })
       : res.json({
           status: "error",
@@ -38,4 +40,46 @@ router.post("/", async (req, res, next) => {
 
 //  Controller or Business Logic
 
+// sing in user
+router.post("/login", async (req, res, next) => {
+  try {
+    ///1. receive email and password
+    const { email, password } = req.body;
+    // console.log(email, password);
+    if (email && password) {
+      //2. find the user by email
+      const user = await getUserByEmail(email);
+      if (user?._id) {
+        //3. Verify/match the password
+        const isMatched = comparePassword(password, user.password);
+        if (isMatched) {
+          // the user actually authenticated
+          // 4. JWT create and store jwt in db then return the user {} with jwt token
+
+          const accessJWT = singJWT({
+            email,
+          });
+
+          user.password = undefined; // password String becomes invalid, donot show on browser console.
+          res.json({
+            status: 200,
+            message: "Todo login",
+            user,
+            accessJWT,
+          });
+          return;
+        }
+      }
+    }
+
+    res.status(401).json({
+      error: "Invalid email or password",
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      error: error.message,
+    });
+  }
+});
 export default router;
